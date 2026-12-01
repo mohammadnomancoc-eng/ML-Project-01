@@ -1,4 +1,4 @@
-﻿"""Calibration Curves and Reliability Diagnostics for Regression."""
+"""Calibration Curves and Reliability Diagnostics for Regression."""
 
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -41,3 +41,14 @@ class CalibrationPlotter:
 
         logger.info(f"Calibration plot saved to: {out_path}")
         return out_path
+
+    @staticmethod
+    def compute_calibration_error(y_true: np.ndarray, y_pred: np.ndarray, n_bins: int = 10) -> float:
+        """Computes Mean Absolute Calibration Error across quantile-binned predictions."""
+        df = pd.DataFrame({"true": np.asarray(y_true), "pred": np.asarray(y_pred)})
+        if df.empty:
+            return 0.0
+        df["bin"] = pd.qcut(df["pred"], q=min(n_bins, len(df)), duplicates="drop")
+        grouped = df.groupby("bin", observed=True).agg({"true": "mean", "pred": "mean"})
+        mace = np.mean(np.abs(grouped["true"] - grouped["pred"]))
+        return round(float(mace), 4)
