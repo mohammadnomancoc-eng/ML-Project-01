@@ -111,3 +111,28 @@ class ThresholdOptimizer:
             curve.append({"threshold": round(float(thresh), 3), "cost": round(float(cost), 2)})
         return curve
 
+    @staticmethod
+    def optimize_precision_at_recall(
+        y_true: np.ndarray, y_probs: np.ndarray, min_recall: float = 0.8
+    ) -> Dict[str, Any]:
+        """Finds the threshold maximizing precision while meeting the minimum recall constraint."""
+        precisions, recalls, thresholds = precision_recall_curve(y_true, y_probs)
+        valid_indices = np.where(recalls[:-1] >= min_recall)[0]
+        if len(valid_indices) == 0:
+            best_idx = int(np.argmax(precisions[:-1])) if len(thresholds) > 0 else 0
+            thresh = float(thresholds[best_idx]) if len(thresholds) > 0 else 0.5
+            prec = float(precisions[best_idx])
+            rec = float(recalls[best_idx])
+        else:
+            best_idx = int(valid_indices[np.argmax(precisions[valid_indices])])
+            thresh = float(thresholds[best_idx])
+            prec = float(precisions[best_idx])
+            rec = float(recalls[best_idx])
+
+        return {
+            "optimal_threshold": round(thresh, 4),
+            "precision": round(prec, 4),
+            "recall": round(rec, 4),
+            "min_recall_target": min_recall,
+        }
+
