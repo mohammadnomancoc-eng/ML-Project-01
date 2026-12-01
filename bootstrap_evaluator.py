@@ -42,3 +42,9 @@ class BootstrapEvaluator:
 
         logger.info(f"Bootstrap Metric: {report['point_estimate']} (95% CI: [{report['ci_lower']}, {report['ci_upper']}])")
         return report
+
+    def evaluate_rmse_ci(self, y_true: np.ndarray, y_pred: np.ndarray) -> Dict[str, float]:
+        """Calculates point estimate and confidence intervals for Root Mean Squared Error."""
+        return self.evaluate_metric_ci(
+            y_true, y_pred, metric_fn=lambda yt, yp: float(np.sqrt(mean_squared_error(yt, yp)))
+        )
