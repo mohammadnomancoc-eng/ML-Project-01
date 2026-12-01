@@ -1,4 +1,4 @@
-﻿"""Feature Binarization and Quantile Discretization Transformer."""
+"""Feature Binarization and Quantile Discretization Transformer."""
 
 import numpy as np
 import pandas as pd
@@ -39,3 +39,7 @@ class FeatureDiscretizer(BaseEstimator, TransformerMixin):
             if col in X.columns:
                 X[f"{col}_binned"] = pd.cut(X[col], bins=edges, labels=False, include_lowest=True)
         return X
+
+    def get_bin_counts(self) -> Dict[str, int]:
+        """Returns dictionary mapping each discretized column to its effective bin count."""
+        return {col: max(0, len(edges) - 1) for col, edges in self.bin_edges_.items()}
