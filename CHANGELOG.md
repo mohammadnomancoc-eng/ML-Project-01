@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.12.0] — 2026-12-01
+
+### Added
+- **Anomaly Rate Metric**: `get_anomaly_rate` in `anomaly_scorer.py`.
+- **Bootstrap RMSE Confidence Interval**: `evaluate_rmse_ci` in `bootstrap_evaluator.py`.
+- **Mean Absolute Calibration Error**: `compute_calibration_error` in `calibration_plotter.py`.
+- **Conformal Empirical Coverage**: `compute_empirical_coverage` in `confidence_estimator.py`.
+- **Multi-Estimator CV Comparison**: `compare_estimators` in `cross_validator.py`.
+- **Chronological Time Split**: `train_test_time_split` in `data_sampler.py`.
+- **Discretized Bin Counter**: `get_bin_counts` in `feature_binarizer.py`.
+- **Precision-at-Recall Thresholding**: `optimize_precision_at_recall` in `threshold_optimizer.py`.
+- **Extended Test Suite V12**: Unit test coverage for v2.12 helpers in `test_extended_suite_v3.py`.
+
+---
+
 ## [2.11.0] — 2026-10-13
 
 ### Added
