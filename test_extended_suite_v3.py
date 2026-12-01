@@ -276,6 +276,66 @@ class TestExtendedSuiteV3(unittest.TestCase):
         self.assertEqual(len(combined), 2)
         self.assertAlmostEqual(float(np.mean(combined)), 1.0, places=3)
 
+    def test_v2_12_helpers(self):
+        from sklearn.linear_model import LinearRegression
+        from anomaly_scorer import EnsembleAnomalyScorer
+        from bootstrap_evaluator import BootstrapEvaluator
+        from calibration_plotter import CalibrationPlotter
+        from confidence_estimator import ConfidenceEstimator
+        from cross_validator import CrossValidator
+        from data_sampler import DataSampler
+        from feature_binarizer import FeatureDiscretizer
+        from threshold_optimizer import ThresholdOptimizer
+
+        # 1. EnsembleAnomalyScorer get_anomaly_rate
+        scores_df = pd.DataFrame({"is_anomaly": [0, 1, 0, 0]})
+        self.assertAlmostEqual(EnsembleAnomalyScorer.get_anomaly_rate(scores_df), 0.25, places=4)
+
+        # 2. BootstrapEvaluator evaluate_rmse_ci
+        be = BootstrapEvaluator(n_bootstraps=20, random_state=42)
+        rmse_ci = be.evaluate_rmse_ci(np.array([1.0, 2.0, 3.0]), np.array([1.0, 2.5, 3.0]))
+        self.assertIn("point_estimate", rmse_ci)
+        self.assertGreaterEqual(rmse_ci["point_estimate"], 0.0)
+
+        # 3. CalibrationPlotter compute_calibration_error
+        mace = CalibrationPlotter.compute_calibration_error(
+            np.array([1.0, 2.0, 3.0, 4.0, 5.0]), np.array([1.0, 2.0, 3.0, 4.0, 5.0]), n_bins=2
+        )
+        self.assertAlmostEqual(mace, 0.0, places=3)
+
+        # 4. ConfidenceEstimator compute_empirical_coverage
+        ce = ConfidenceEstimator(confidence_level=0.90)
+        ce.q_hat_ = 1.0
+        cov = ce.compute_empirical_coverage(np.array([1.0, 2.0, 5.0]), np.array([1.5, 2.5, 2.0]))
+        self.assertAlmostEqual(cov, 2 / 3, places=3)
+
+        # 5. CrossValidator compare_estimators
+        cv = CrossValidator(n_splits=2)
+        X_cv = pd.DataFrame({"x": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]})
+        y_cv = pd.Series([2.0, 4.0, 6.0, 8.0, 10.0, 12.0])
+        comp = cv.compare_estimators({"linreg": LinearRegression()}, X_cv, y_cv)
+        self.assertEqual(comp.iloc[0]["model"], "linreg")
+
+        # 6. DataSampler train_test_time_split
+        df_time = pd.DataFrame({"ts": [3, 1, 2, 4, 5], "val": [30, 10, 20, 40, 50]})
+        tr_df, te_df = DataSampler.train_test_time_split(df_time, "ts", test_fraction=0.4)
+        self.assertEqual(len(tr_df), 3)
+        self.assertEqual(len(te_df), 2)
+        self.assertEqual(tr_df["ts"].tolist(), [1, 2, 3])
+
+        # 7. FeatureDiscretizer get_bin_counts
+        fd = FeatureDiscretizer(n_bins=3)
+        fd.fit(pd.DataFrame({"a": [1, 2, 3, 4, 5, 6], "b": [10, 20, 30, 40, 50, 60]}))
+        counts = fd.get_bin_counts()
+        self.assertEqual(counts["a"], 3)
+        self.assertEqual(counts["b"], 3)
+
+        # 8. ThresholdOptimizer optimize_precision_at_recall
+        y_bin = np.array([0, 0, 1, 1, 1])
+        y_prob = np.array([0.1, 0.4, 0.35, 0.8, 0.9])
+        opt = ThresholdOptimizer.optimize_precision_at_recall(y_bin, y_prob, min_recall=0.6)
+        self.assertGreaterEqual(opt["recall"], 0.6)
+
 
 if __name__ == "__main__":
     unittest.main()
