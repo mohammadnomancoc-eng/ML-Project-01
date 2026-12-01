@@ -58,3 +58,10 @@ class EnsembleAnomalyScorer:
             index=X.index,
         )
         return results_df
+
+    @staticmethod
+    def get_anomaly_rate(scores_df: pd.DataFrame) -> float:
+        """Returns the fraction of records flagged as anomalous in a scores DataFrame."""
+        if scores_df.empty or "is_anomaly" not in scores_df.columns:
+            return 0.0
+        return round(float(scores_df["is_anomaly"].mean()), 4)
