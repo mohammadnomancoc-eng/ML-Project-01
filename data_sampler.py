@@ -106,3 +106,12 @@ class DataSampler:
             "columns_retained": sampled_df.shape[1],
         }
 
+    @staticmethod
+    def train_test_time_split(df: pd.DataFrame, time_column: str, test_fraction: float = 0.2) -> tuple:
+        """Chronologically splits a DataFrame by time_column into train and test partitions."""
+        if time_column not in df.columns:
+            raise ValueError(f"Time column '{time_column}' not found in DataFrame.")
+        sorted_df = df.sort_values(by=time_column).reset_index(drop=True)
+        split_idx = int(len(sorted_df) * (1.0 - test_fraction))
+        return sorted_df.iloc[:split_idx].copy(), sorted_df.iloc[split_idx:].reset_index(drop=True)
+
