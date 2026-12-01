@@ -1,4 +1,4 @@
-﻿"""Cross-Validation and Robust Generalization Assessment."""
+"""Cross-Validation and Robust Generalization Assessment."""
 
 import numpy as np
 import pandas as pd
@@ -42,3 +42,12 @@ class CrossValidator:
 
         logger.info(f"[{model_name}] CV R2: {summary['mean_r2']} ± {summary['std_r2']} | RMSE: {summary['mean_rmse']}")
         return summary
+
+    def compare_estimators(
+        self, estimators: Dict[str, Any], X: pd.DataFrame, y: pd.Series
+    ) -> pd.DataFrame:
+        """Runs cross-validation across multiple named estimators and returns a sorted comparison table."""
+        rows = [self.evaluate(est, X, y, model_name=name) for name, est in estimators.items()]
+        if not rows:
+            return pd.DataFrame()
+        return pd.DataFrame(rows).sort_values(by="mean_r2", ascending=False).reset_index(drop=True)
