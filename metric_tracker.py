@@ -1,7 +1,7 @@
 """Real-time Training Metric Accumulator & Moving Averages."""
 
 from collections import defaultdict
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Optional
 import numpy as np
 
 
@@ -72,4 +72,15 @@ class MetricTracker:
         for v in diff_sq[1:]:
             var_ema = self.ema_alpha * v + (1 - self.ema_alpha) * var_ema
         return round(float(var_ema), 6)
+
+    def get_best_metric(self, metric_name: str, mode: str = "min") -> Optional[float]:
+        """Returns best (min or max) recorded value for a tracked metric, or None if unavailable."""
+        values = self.history.get(metric_name, [])
+        if not values:
+            return None
+        if mode == "min":
+            return round(float(min(values)), 4)
+        if mode == "max":
+            return round(float(max(values)), 4)
+        raise ValueError(f"Unsupported mode '{mode}'. Use 'min' or 'max'.")
 
