@@ -40,3 +40,10 @@ class TargetTransformer:
         elif self.transformer:
             return self.transformer.inverse_transform(y_arr).flatten()
         return y_arr.flatten()
+
+    @staticmethod
+    def is_skew_reduced(y_raw: pd.Series, y_transformed: np.ndarray) -> bool:
+        """Returns True if transformation strictly reduced absolute sample skewness."""
+        raw_skew = float(np.nan_to_num(pd.Series(y_raw).skew(), nan=0.0))
+        trans_skew = float(np.nan_to_num(pd.Series(y_transformed).skew(), nan=0.0))
+        return abs(trans_skew) < abs(raw_skew)
