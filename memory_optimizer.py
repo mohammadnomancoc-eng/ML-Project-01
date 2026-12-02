@@ -12,9 +12,14 @@ class DataFrameMemoryOptimizer:
     """Downcasts numeric types and converts low-cardinality strings to categories."""
 
     @staticmethod
+    def estimate_memory_mb(df: pd.DataFrame) -> float:
+        """Computes deep memory usage of a DataFrame in megabytes."""
+        return round(float(df.memory_usage(deep=True).sum() / (1024 * 1024)), 4)
+
+    @staticmethod
     def optimize(df: pd.DataFrame, verbose: bool = True) -> Tuple[pd.DataFrame, float]:
         """Reduces memory usage by choosing minimal valid numeric types."""
-        start_mem = df.memory_usage(deep=True).sum() / (1024 * 1024)
+        start_mem = DataFrameMemoryOptimizer.estimate_memory_mb(df)
         optimized = df.copy()
 
         for col in optimized.columns:
@@ -34,7 +39,7 @@ class DataFrameMemoryOptimizer:
             elif col_type == object and optimized[col].nunique() / len(optimized) < 0.3:
                 optimized[col] = optimized[col].astype("category")
 
-        end_mem = optimized.memory_usage(deep=True).sum() / (1024 * 1024)
+        end_mem = DataFrameMemoryOptimizer.estimate_memory_mb(optimized)
         reduction_pct = round((1 - end_mem / start_mem) * 100, 2) if start_mem > 0 else 0
 
         if verbose:
