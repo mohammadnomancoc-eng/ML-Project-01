@@ -90,4 +90,13 @@ class DataFrameValidator:
                     violations.append(f"Column '{col}' expected string/object type, got {actual_dtype}")
         return violations
 
+    @classmethod
+    def run_all_checks(
+        cls, df, required_columns: List[str], max_null_ratio: float = 0.2
+    ) -> List[str]:
+        """Runs required column presence and null ratio checks, returning all violations."""
+        return cls.validate_required_columns(df, required_columns) + cls.validate_null_ratios(
+            df, max_allowed_ratio=max_null_ratio
+        )
+
 
