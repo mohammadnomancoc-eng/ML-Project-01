@@ -1,4 +1,4 @@
-﻿"""Temporal and Time-Series Cross-Validation Splitters."""
+"""Temporal and Time-Series Cross-Validation Splitters."""
 
 import numpy as np
 import pandas as pd
@@ -33,3 +33,7 @@ class TemporalSplitter:
             test_idx = np.arange(test_start, test_end)
 
             yield train_idx, test_idx
+
+    def get_split_sizes(self, df: pd.DataFrame) -> list:
+        """Returns list of (train_size, test_size) tuples across all temporal splits."""
+        return [(len(tr), len(te)) for tr, te in self.split(df)]
