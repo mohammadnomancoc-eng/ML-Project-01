@@ -336,6 +336,65 @@ class TestExtendedSuiteV3(unittest.TestCase):
         opt = ThresholdOptimizer.optimize_precision_at_recall(y_bin, y_prob, min_recall=0.6)
         self.assertGreaterEqual(opt["recall"], 0.6)
 
+    def test_v2_13_helpers(self):
+        from outlier_detector import OutlierDetector
+        from missing_value_handler import MissingValueHandler
+        from memory_optimizer import DataFrameMemoryOptimizer
+        from metric_tracker import MetricTracker
+        from time_series_splitter import TemporalSplitter
+        from target_encoder import OutOfFoldTargetEncoder
+        from target_transformer import TargetTransformer
+        from validator import DataFrameValidator
+
+        # 1. OutlierDetector get_outlier_indices
+        od_df = pd.DataFrame({"x": [1.0, 1.1, 0.9, 1.0, 1.2, 1.0, 0.95, 1.05, 100.0]})
+        od = OutlierDetector(contamination=0.15, random_state=42)
+        indices = od.get_outlier_indices(od_df)
+        self.assertIn(8, indices)
+
+        # 2. MissingValueHandler compute_missing_percentages
+        mv_df = pd.DataFrame({"a": [1.0, None, 3.0, None], "b": [1, 2, 3, 4]})
+        missing_pct = MissingValueHandler.compute_missing_percentages(mv_df)
+        self.assertEqual(missing_pct, {"a": 50.0})
+
+        # 3. DataFrameMemoryOptimizer estimate_memory_mb
+        mem_mb = DataFrameMemoryOptimizer.estimate_memory_mb(mv_df)
+        self.assertGreater(mem_mb, 0.0)
+
+        # 4. MetricTracker get_best_metric
+        mt = MetricTracker()
+        self.assertIsNone(mt.get_best_metric("loss"))
+        mt.update("loss", 0.8)
+        mt.update("loss", 0.3)
+        mt.update("loss", 0.5)
+        self.assertAlmostEqual(mt.get_best_metric("loss", mode="min"), 0.3)
+        self.assertAlmostEqual(mt.get_best_metric("loss", mode="max"), 0.8)
+
+        # 5. TemporalSplitter get_split_sizes
+        ts_df = pd.DataFrame({"val": list(range(20))})
+        splitter = TemporalSplitter(n_splits=3)
+        sizes = splitter.get_split_sizes(ts_df)
+        self.assertEqual(len(sizes), 3)
+        self.assertTrue(all(tr > 0 and te > 0 for tr, te in sizes))
+
+        # 6. OutOfFoldTargetEncoder get_encoded_feature_names
+        enc = OutOfFoldTargetEncoder(cv_folds=2)
+        X_enc = pd.DataFrame({"cat": ["a", "b", "a", "b"]})
+        y_enc = pd.Series([1.0, 2.0, 1.5, 2.5])
+        enc.fit_transform(X_enc, y_enc)
+        self.assertEqual(enc.get_encoded_feature_names(), ["cat_target_enc"])
+
+        # 7. TargetTransformer is_skew_reduced
+        y_raw = pd.Series([1.0, 1.0, 1.0, 2.0, 2.0, 10.0, 100.0])
+        tt = TargetTransformer(method="log1p")
+        y_trans = tt.fit_transform(y_raw)
+        self.assertTrue(TargetTransformer.is_skew_reduced(y_raw, y_trans))
+
+        # 8. DataFrameValidator run_all_checks
+        val_df = pd.DataFrame({"f1": [1.0, None, None], "f2": [1.0, 2.0, 3.0]})
+        violations = DataFrameValidator.run_all_checks(val_df, ["f1", "missing_col"], max_null_ratio=0.5)
+        self.assertEqual(len(violations), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
