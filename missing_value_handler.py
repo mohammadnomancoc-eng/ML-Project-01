@@ -96,3 +96,12 @@ class MissingValueHandler:
             "feature_count": len(self.imputed_feature_names),
         }
 
+    @staticmethod
+    def compute_missing_percentages(df: pd.DataFrame) -> dict:
+        """Returns missing value percentage (0-100) for each column containing nulls."""
+        return {
+            col: round(float(df[col].isnull().mean() * 100.0), 2)
+            for col in df.columns
+            if df[col].isnull().any()
+        }
+
