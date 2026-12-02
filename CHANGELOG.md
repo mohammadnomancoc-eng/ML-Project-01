@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.13.0] — 2026-12-02
+
+### Added
+- **Outlier Index Extractor**: `get_outlier_indices` in `outlier_detector.py`.
+- **Missingness Percentage Reporter**: `compute_missing_percentages` in `missing_value_handler.py`.
+- **DataFrame Memory Estimator**: `estimate_memory_mb` in `memory_optimizer.py`.
+- **Best Metric Lookup**: `get_best_metric` in `metric_tracker.py`.
+- **Temporal Split Size Inspector**: `get_split_sizes` in `time_series_splitter.py`.
+- **Encoded Feature Names Accessor**: `get_encoded_feature_names` in `target_encoder.py`.
+- **Skewness Reduction Verifier**: `is_skew_reduced` in `target_transformer.py`.
+- **Composite DataFrame Validator**: `run_all_checks` in `validator.py`.
+- **Extended Test Suite V13**: Unit test coverage for v2.13 helpers in `test_extended_suite_v3.py`.
+
+---
+
 ## [2.12.0] — 2026-12-01
 
 ### Added
