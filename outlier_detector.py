@@ -37,3 +37,8 @@ class OutlierDetector:
         """Returns dataframe with anomalies removed."""
         labels, _ = self.fit_predict_isolation_forest(df)
         return df[labels == 1].reset_index(drop=True)
+
+    def get_outlier_indices(self, df: pd.DataFrame) -> np.ndarray:
+        """Returns positional indices of rows flagged as outliers by Isolation Forest."""
+        labels, _ = self.fit_predict_isolation_forest(df)
+        return np.where(labels == -1)[0]
