@@ -75,3 +75,7 @@ class OutOfFoldTargetEncoder:
         """Returns the dictionary mapping categories to smoothed target mean for a given column."""
         return self.category_mappings_.get(column, None)
 
+    def get_encoded_feature_names(self) -> List[str]:
+        """Returns list of generated target-encoded column names."""
+        return [f"{col}_target_enc" for col in self.category_mappings_.keys()]
+
