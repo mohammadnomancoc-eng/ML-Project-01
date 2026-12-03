@@ -1,4 +1,4 @@
-﻿"""Data Drift and Distribution Shift Detection Module."""
+"""Data Drift and Distribution Shift Detection Module."""
 
 import numpy as np
 import pandas as pd
@@ -77,3 +77,13 @@ class DataDriftDetector:
 
         logger.info(f"Drift check complete: {len(drifted_features)}/{len(numeric_cols)} features shifted.")
         return report
+
+    @staticmethod
+    def get_drifted_feature_summary(report: Dict[str, Any]) -> Dict[str, float]:
+        """Extracts mapping of drifted feature names to their PSI scores from a drift report."""
+        details = report.get("details", {})
+        return {
+            feat: metrics["psi"]
+            for feat, metrics in details.items()
+            if metrics.get("is_drifted", False)
+        }
