@@ -22,16 +22,18 @@ class DataCleaner:
             .apply(lambda x: re.sub(r"\s+", " ", x))
         )
 
+    @staticmethod
+    def normalize_column_names(columns: List[str]) -> List[str]:
+        """Converts raw column names into normalized lowercase snake_case strings."""
+        return [re.sub(r"\W+", "_", str(col).strip().lower()).strip("_") for col in columns]
+
     @classmethod
     def sanitize_dataframe(cls, df: pd.DataFrame, text_columns: Optional[List[str]] = None) -> pd.DataFrame:
         """Cleans headers and selected text columns across dataframe."""
         cleaned = df.copy()
 
         # Clean column names (lowercase and snake_case)
-        cleaned.columns = [
-            re.sub(r"\W+", "_", col.strip().lower()).strip("_")
-            for col in cleaned.columns
-        ]
+        cleaned.columns = cls.normalize_column_names(cleaned.columns.tolist())
 
         if text_columns:
             for col in text_columns:
