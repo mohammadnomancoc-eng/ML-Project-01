@@ -395,6 +395,63 @@ class TestExtendedSuiteV3(unittest.TestCase):
         violations = DataFrameValidator.run_all_checks(val_df, ["f1", "missing_col"], max_null_ratio=0.5)
         self.assertEqual(len(violations), 2)
 
+    def test_v2_14_helpers(self):
+        import tempfile
+        from pathlib import Path
+        from alert_notifier import AlertNotifier
+        from batch_processor import BatchProcessor
+        from bayesian_optimizer import BayesianHyperparameterOptimizer
+        from counterfactual_explainer import CounterfactualExplainer
+        from data_cleaner import DataCleaner
+        from data_drift_detector import DataDriftDetector
+        from eda_analyzer import EDAAnalyzer
+        from ensemble_model import EnsembleBuilder
+
+        # 1. AlertNotifier build_payload
+        payload = AlertNotifier.build_payload("Alert", "Drift detected", level="warning", details={"psi": 0.3})
+        self.assertEqual(payload["level"], "warning")
+        self.assertEqual(payload["details"]["psi"], 0.3)
+
+        # 2. BatchProcessor estimate_total_chunks
+        bp = BatchProcessor(chunk_size=2)
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="utf-8") as tmp:
+            tmp.write("a,b\n1,2\n3,4\n5,6\n7,8\n9,10\n")
+            tmp_path = Path(tmp.name)
+        try:
+            self.assertEqual(bp.estimate_total_chunks(tmp_path), 3)
+        finally:
+            if tmp_path.exists():
+                tmp_path.unlink()
+
+        # 3. BayesianHyperparameterOptimizer get_best_trial_summary
+        opt = BayesianHyperparameterOptimizer(param_bounds={"x": (0.0, 1.0)})
+        self.assertEqual(opt.get_best_trial_summary()["n_trials"], 0)
+        opt.X_history = [[0.2], [0.8]]
+        opt.y_history = [0.5, 0.9]
+        best = opt.get_best_trial_summary()
+        self.assertEqual(best["best_score"], 0.9)
+        self.assertEqual(best["best_params"], {"x": 0.8})
+
+        # 4. CounterfactualExplainer get_changed_feature_names
+        changed = CounterfactualExplainer.get_changed_feature_names({"modified_features": {"age": {}, "income": {}}})
+        self.assertEqual(changed, ["age", "income"])
+
+        # 5. DataCleaner normalize_column_names
+        norm = DataCleaner.normalize_column_names([" User ID ", "Total-Score (%)"])
+        self.assertEqual(norm, ["user_id", "total_score"])
+
+        # 6. DataDriftDetector get_drifted_feature_summary
+        report = {"details": {"f1": {"psi": 0.35, "is_drifted": True}, "f2": {"psi": 0.05, "is_drifted": False}}}
+        self.assertEqual(DataDriftDetector.get_drifted_feature_summary(report), {"f1": 0.35})
+
+        # 7. EDAAnalyzer get_skewed_features
+        eda_df = pd.DataFrame({"sym": [1, 2, 3, 4, 5], "skewed": [1, 1, 1, 1, 100]})
+        self.assertEqual(EDAAnalyzer.get_skewed_features(eda_df, skew_threshold=1.0), ["skewed"])
+
+        # 8. EnsembleBuilder get_base_estimator_names
+        eb = EnsembleBuilder()
+        self.assertEqual(eb.get_base_estimator_names(), ["ridge", "rf", "gb"])
+
 
 if __name__ == "__main__":
     unittest.main()
