@@ -1,4 +1,4 @@
-﻿"""Webhook Notification and Alert Dispatcher."""
+"""Webhook Notification and Alert Dispatcher."""
 
 import json
 import urllib.request
@@ -14,18 +14,25 @@ class AlertNotifier:
     def __init__(self, webhook_url: Optional[str] = None):
         self.webhook_url = webhook_url
 
+    @staticmethod
+    def build_payload(
+        title: str, message: str, level: str = "info", details: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
+        """Constructs a structured JSON alert payload."""
+        return {
+            "title": title,
+            "message": message,
+            "level": level,
+            "details": details or {},
+        }
+
     def send_alert(self, title: str, message: str, level: str = "info", details: Optional[Dict[str, Any]] = None) -> bool:
         """Dispatches structured JSON notification to configured webhook."""
         if not self.webhook_url:
             logger.info(f"[{level.upper()}] {title}: {message} (No webhook URL configured — logged to console)")
             return True
 
-        payload = {
-            "title": title,
-            "message": message,
-            "level": level,
-            "details": details or {},
-        }
+        payload = self.build_payload(title, message, level=level, details=details)
 
         try:
             req = urllib.request.Request(
