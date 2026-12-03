@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.14.0] — 2026-12-03
+
+### Added
+- **Alert Payload Builder**: `build_payload` in `alert_notifier.py`.
+- **CSV Chunk Estimator**: `estimate_total_chunks` in `batch_processor.py`.
+- **Bayesian Trial Summary**: `get_best_trial_summary` in `bayesian_optimizer.py`.
+- **Counterfactual Modified Feature List**: `get_changed_feature_names` in `counterfactual_explainer.py`.
+- **Snake-Case Header Normalizer**: `normalize_column_names` in `data_cleaner.py`.
+- **Drifted Feature PSI Summary**: `get_drifted_feature_summary` in `data_drift_detector.py`.
+- **Skewed Feature Detector**: `get_skewed_features` in `eda_analyzer.py`.
+- **Ensemble Estimator Inspector**: `get_base_estimator_names` in `ensemble_model.py`.
+- **Extended Test Suite V14**: Unit test coverage for v2.14 helpers in `test_extended_suite_v3.py`.
+
+---
+
 ## [2.13.0] — 2026-12-02
 
 ### Added
