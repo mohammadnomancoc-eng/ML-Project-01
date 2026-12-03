@@ -1,4 +1,4 @@
-﻿"""Ensemble Modeling: Voting & Stacking Regressors."""
+"""Ensemble Modeling: Voting & Stacking Regressors."""
 
 import pandas as pd
 from typing import Dict, Any, List
@@ -36,3 +36,7 @@ class EnsembleBuilder:
             cv=5,
             n_jobs=-1,
         )
+
+    def get_base_estimator_names(self) -> List[str]:
+        """Returns ordered list of configured base estimator identifiers."""
+        return [name for name, _ in self.base_estimators]
