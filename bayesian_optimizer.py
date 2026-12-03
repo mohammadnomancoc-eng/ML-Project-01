@@ -101,3 +101,14 @@ class BayesianHyperparameterOptimizer:
             running_max.append(round(float(cur_max), 4))
         return running_max
 
+    def get_best_trial_summary(self) -> Dict[str, Any]:
+        """Returns best observed parameters, score, and trial count from optimization history."""
+        if not self.y_history:
+            return {"best_params": {}, "best_score": None, "n_trials": 0}
+        best_idx = int(np.argmax(self.y_history))
+        return {
+            "best_params": dict(zip(self.param_names, self.X_history[best_idx])),
+            "best_score": round(float(self.y_history[best_idx]), 4),
+            "n_trials": len(self.y_history),
+        }
+
