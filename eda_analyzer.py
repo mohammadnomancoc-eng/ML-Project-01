@@ -1,4 +1,4 @@
-﻿"""Exploratory Data Analysis (EDA) and Statistical Profiling."""
+"""Exploratory Data Analysis (EDA) and Statistical Profiling."""
 
 import pandas as pd
 import numpy as np
@@ -55,3 +55,10 @@ class EDAAnalyzer:
 
         logger.info(f"Found {len(pairs)} highly correlated feature pairs (threshold >= {threshold}).")
         return pairs
+
+    @staticmethod
+    def get_skewed_features(df: pd.DataFrame, skew_threshold: float = 1.0) -> List[str]:
+        """Returns numeric column names whose absolute skewness meets or exceeds skew_threshold."""
+        numeric_df = df.select_dtypes(include=[np.number])
+        skewness = numeric_df.skew().abs()
+        return [col for col, val in skewness.items() if pd.notnull(val) and float(val) >= skew_threshold]
