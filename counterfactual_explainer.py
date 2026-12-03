@@ -97,3 +97,8 @@ class CounterfactualExplainer:
             "features_perturbed_count": len(explanation.get("modified_features", {})),
         }
 
+    @staticmethod
+    def get_changed_feature_names(explanation: Dict[str, Any]) -> List[str]:
+        """Returns list of feature names modified in the counterfactual explanation."""
+        return list(explanation.get("modified_features", {}).keys())
+
