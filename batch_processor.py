@@ -1,4 +1,4 @@
-﻿"""Large-Scale Batch Inference with Chunked Stream Processing."""
+"""Large-Scale Batch Inference with Chunked Stream Processing."""
 
 from pathlib import Path
 from typing import Generator
@@ -37,3 +37,11 @@ class BatchProcessor:
 
         logger.info(f"Batch processing completed: {total_rows} rows written to {output_file}")
         return total_rows
+
+    def estimate_total_chunks(self, input_file: Path) -> int:
+        """Estimates number of streaming chunks needed for a CSV file based on chunk_size."""
+        with open(input_file, "r", encoding="utf-8") as f:
+            row_count = max(0, sum(1 for _ in f) - 1)
+        if row_count == 0:
+            return 0
+        return (row_count + self.chunk_size - 1) // max(1, self.chunk_size)
